@@ -1,0 +1,16 @@
+# Build output
+bin/
+
+# WebView2 SDK + archives (build.ps1 restores the NuGet package on first run)
+lib/
+*.nupkg
+*.zip
+
+# Local state / partial captures
+*.part
+*.tmp
+
+# IDE / user files
+.vs/
+.idea/
+*.user
