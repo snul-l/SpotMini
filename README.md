@@ -4,6 +4,14 @@ A tiny, native Windows desktop shell for the Spotify Web Player — built with C
 
 > [Монгол хэлээр доор уншина уу ↓](#монгол-хэлээр)
 
+## Download
+
+Prebuilt Windows x64 binaries are attached to the [latest release](https://github.com/snul-l/SpotMini/releases/latest):
+
+1. Download `SpotMini-v1.0.0-win-x64.zip` and extract it anywhere.
+2. Run `SpotMini.exe` (requires the Microsoft Edge WebView2 Runtime — already present on Windows 11 and most Windows 10 machines).
+3. Sign in to Spotify in the window that opens.
+
 ## Features
 
 - **Ad blocker** — two layers: network requests to ad/tracker hosts and Spotify's ad config/manifest endpoints are refused, and in-page audio ad breaks are muted and skipped while ad slots are hidden.
@@ -92,6 +100,8 @@ The first run downloads `Microsoft.Web.WebView2` 1.0.4370.26 from NuGet into `li
 ## Монгол хэлээр
 
 **SpotMini** нь Spotify Web Player-ийг Windows дээр жижиг, хурдан, натив апп мэт ажиллуулах C# WinForms + WebView2 программа юм.
+
+**Татах:** [Releases](https://github.com/snul-l/SpotMini/releases/latest) хуудаснаас `SpotMini-v1.0.0-win-x64.zip`-ийг татаж задалад `SpotMini.exe`-г ажиллуулна (WebView2 Runtime шаардлагатай; Windows 11 дээр бэлэн байдаг).
 
 - **Зар блоклогч** — зар, tracker хост болон Spotify-ийн зарын config/манифест хүсэлтийг сүлжээний түвшинд хааж, хуудас доторх зарын дууг mute хийж алгасна.
 - **Офлайн татах / сан** — одоо тоглож буй дууг эхнээс нь дуустал `WebM/Opus` (192 kbps) болгож, cover-ийн хамт `%LOCALAPPDATA%\SpotMini\Offline` руу хадгална. «SpotMini — Offline» цонхноос интернэтгүйгээр тоглуулах, seek хийх, дуу устгах боломжтой.
