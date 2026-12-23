@@ -175,6 +175,11 @@ namespace SpotMini
                     OfflineStore.Delete(id);
                     PushLibrary();
                 }
+                else if (ev == "reveal")
+                {
+                    if (!OfflineStore.RevealInExplorer(G(d, "id")))
+                        OfflineManager.Notify(main, "⚠ Файл олдсонгүй", true);
+                }
             }
             catch { }
         }
@@ -244,28 +249,48 @@ namespace SpotMini
   .seekThumb { position:absolute; top:4.5px; left:0%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:#fff; opacity:0;
     transition:opacity .12s; box-shadow:0 1px 5px rgba(0,0,0,.55); pointer-events:none; }
   .seek:hover .seekThumb, .seek.drag .seekThumb { opacity:1; }
-  .controls { display:flex; align-items:center; gap:7px; margin-top:12px; }
-  .ctl { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#d7d7e2;
-    font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:12px; transition:background .12s,transform .08s,color .12s; flex:none; }
+  .controls { display:flex; align-items:center; gap:5px; margin-top:12px; }
+  .ctl { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#d7d7e2;
+    font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:12px; transition:background .12s,transform .08s,color .12s,opacity .12s; flex:none; }
   .ctl:hover { background:rgba(255,255,255,.10); color:#fff; } .ctl:active { transform:scale(.93); }
-  .ctl.big { font-size:15px; }
-  .playBtn { width:46px; height:46px; border-radius:50%; background:#fff; color:#09090c; display:grid; place-items:center;
-    font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:17px; flex:none; transition:transform .08s,box-shadow .15s,opacity .15s;
+  .ctl.big { font-size:14px; }
+  .ctl.modeBtn { width:30px; height:30px; }
+  .ctl.on { color:var(--mint); background:rgba(30,215,96,.13); }
+  .ctl.on:hover { background:rgba(30,215,96,.20); color:#c7ffd9; }
+  .ctl.off { opacity:.38; }
+  .playBtn { width:44px; height:44px; border-radius:50%; background:#fff; color:#09090c; display:grid; place-items:center;
+    font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:16px; flex:none; transition:transform .08s,box-shadow .15s,opacity .15s;
     box-shadow:0 9px 22px rgba(0,0,0,.42); }
   .playBtn:hover:not(:disabled) { transform:scale(1.045); } .playBtn:active:not(:disabled) { transform:scale(.96); }
   .playBtn:disabled { opacity:.28; cursor:default; box-shadow:none; }
-  .spacer { flex:1; min-width:4px; }
-  .vol { display:flex; align-items:center; gap:3px; }
-  .vol .ctl { width:28px; height:28px; font-size:11px; color:#9898aa; }
-  #vol { width:60px; height:16px; accent-color:var(--accent); cursor:pointer; }
+  .spacer { flex:1; min-width:2px; }
+  .vol { display:flex; align-items:center; gap:2px; }
+  .vol .ctl { width:26px; height:26px; font-size:11px; color:#9898aa; }
+  #vol { width:46px; height:16px; accent-color:var(--accent); cursor:pointer; }
   .lib { flex:1; min-height:0; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--edge); border-radius:16px;
     overflow:hidden; box-shadow:0 14px 44px rgba(0,0,0,.26); backdrop-filter:blur(18px) saturate(1.15); }
-  .libHead { flex:none; display:flex; align-items:center; justify-content:space-between; padding:12px 14px 9px; font-size:12px; font-weight:650; color:#e9e9f2; }
+  .libHead { flex:none; display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; font-size:12px; font-weight:650; color:#e9e9f2; }
   .count { font-size:10px; font-weight:700; color:var(--mint); background:rgba(30,215,96,.12); border:1px solid rgba(30,215,96,.16);
     padding:2px 8px; border-radius:20px; min-width:24px; text-align:center; }
+  .tools { flex:none; display:flex; align-items:center; gap:7px; padding:0 10px 9px; }
+  .search { flex:1; min-width:0; display:flex; align-items:center; gap:6px; height:30px; padding:0 7px 0 9px; border-radius:9px;
+    background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.07); transition:border-color .12s,background .12s; }
+  .search:focus-within { border-color:rgba(30,215,96,.45); background:rgba(255,255,255,.08); }
+  .searchIcon { font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:11px; color:#8d8d9e; pointer-events:none; }
+  #search { flex:1; min-width:0; background:none; border:0; outline:0; color:#f1f1f6; font:inherit; font-size:11.5px;
+    user-select:text; -webkit-user-select:text; }
+  #search::placeholder { color:#7c7c8d; }
+  #searchClear { width:20px; height:20px; border-radius:50%; display:none; place-items:center; flex:none; color:#a5a5b5;
+    font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:8px; transition:background .12s,color .12s; }
+  #searchClear:hover { background:rgba(255,255,255,.12); color:#fff; }
+  #searchClear.on { display:grid; }
+  #sort { flex:none; height:30px; border-radius:9px; background:#18181f; border:1px solid rgba(255,255,255,.08); color:#c9c9d6;
+    font:inherit; font-size:10.5px; padding:0 6px; outline:none; cursor:pointer; transition:border-color .12s,color .12s; }
+  #sort:hover, #sort:focus { border-color:rgba(255,255,255,.18); color:#f1f1f6; }
+  #sort option { background:#18181f; color:#e9e9f2; }
   .list { flex:1; min-height:0; overflow-y:auto; padding:0 8px 8px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; }
   .list::-webkit-scrollbar { width:8px; } .list::-webkit-scrollbar-thumb { background:rgba(255,255,255,.16); border-radius:8px; border:2px solid transparent; background-clip:content-box; }
-  .row { display:grid; grid-template-columns:42px minmax(0,1fr) auto auto; align-items:center; gap:11px; padding:7px 8px; border-radius:11px;
+  .row { display:grid; grid-template-columns:42px minmax(0,1fr) auto auto auto; align-items:center; gap:8px; padding:7px 8px; border-radius:11px;
     cursor:pointer; transition:background .12s; margin-bottom:2px; }
   .row:hover { background:rgba(255,255,255,.055); }
   .row.active { background:linear-gradient(90deg, rgba(30,215,96,.18), rgba(30,215,96,.045)); box-shadow:inset 0 0 0 1px rgba(30,215,96,.16); }
@@ -282,6 +307,7 @@ namespace SpotMini
   .delBtn { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; color:#8c8c9c;
     font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:11px; opacity:.38; transition:opacity .12s,background .12s,color .12s; }
   .row:hover .delBtn { opacity:.85; } .delBtn:hover { background:rgba(255,80,90,.17); color:#ff8a93; opacity:1; }
+  .folderBtn:hover { background:rgba(30,215,96,.16); color:var(--mint); opacity:1; }
   .empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px 20px 26px; gap:7px; }
   .emptyIcon { width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";
     font-size:20px; color:var(--mint); background:rgba(30,215,96,.10); border:1px solid rgba(30,215,96,.21); margin-bottom:5px; }
@@ -326,17 +352,38 @@ namespace SpotMini
           <button id="prevBtn" class="ctl big" title="Өмнөх дуу (Ctrl+←)">&#xE892;</button>
           <button id="playBtn" class="playBtn" title="Тоглуулах (Space)" disabled>&#xE768;</button>
           <button id="nextBtn" class="ctl big" title="Дараагийн дуу (Ctrl+→)">&#xE893;</button>
+          <button id="shufBtn" class="ctl modeBtn" title="Холих (S)">&#xE8B1;</button>
+          <button id="repBtn" class="ctl modeBtn" title="Давтах (R)">&#xE8EE;</button>
           <div class="spacer"></div>
           <div class="vol">
-            <button id="muteBtn" class="ctl" title="Дуу хаах / асаах">&#xE767;</button>
-            <input id="vol" type="range" min="0" max="1" step="0.01" value="1" title="Дууны түвшин">
+            <button id="muteBtn" class="ctl" title="Дуу хаах / асаах (M)">&#xE767;</button>
+            <input id="vol" type="range" min="0" max="1" step="0.01" value="1" title="Дууны түвшин (↑ ↓)">
           </div>
         </div>
       </div>
     </section>
     <section class="lib">
       <div class="libHead"><span>Татагдсан дуунууд</span><span id="count" class="count">0</span></div>
+      <div class="tools">
+        <div class="search">
+          <span class="searchIcon">&#xE721;</span>
+          <input id="search" type="text" placeholder="Хайх… ( / )" autocomplete="off" spellcheck="false" aria-label="Сангаас хайх">
+          <button id="searchClear" title="Хайлт цэвэрлэх (Esc)">&#xE711;</button>
+        </div>
+        <select id="sort" title="Эрэмбэлэх" aria-label="Эрэмбэлэх">
+          <option value="new">Шинэ</option>
+          <option value="old">Хуучин</option>
+          <option value="title">Нэр A–Z</option>
+          <option value="artist">Дуучин A–Z</option>
+          <option value="dur">Хугацаа</option>
+        </select>
+      </div>
       <div id="list" class="list hidden"></div>
+      <div id="noRes" class="empty hidden">
+        <div class="emptyIcon">&#xE721;</div>
+        <div class="emptyTitle">Хайлтад тохирох дуу олдсонгүй</div>
+        <div class="emptyHint">Өөр түлхүүр үгээр хайгаарай.<br>Хайлтыг <b>Esc</b> товчоор цэвэрлэнэ.</div>
+      </div>
       <div id="empty" class="empty">
         <div class="emptyIcon">&#xE896;</div>
         <div class="emptyTitle">Offline сан хоосон байна</div>
@@ -358,9 +405,22 @@ namespace SpotMini
     title: $('#npTitle'), artist: $('#npArtist'), cover: $('#cover'), coverImg: $('#coverImg'), bg: $('#bg'),
     cur: $('#curTime'), dur: $('#durTime'), fill: $('#seekFill'), thumb: $('#seekThumb'), seek: $('#seek'),
     play: $('#playBtn'), prev: $('#prevBtn'), next: $('#nextBtn'), vol: $('#vol'), mute: $('#muteBtn'),
-    list: $('#list'), empty: $('#empty'), count: $('#count'), storage: $('#storage'), toast: $('#toast')
+    shuffle: $('#shufBtn'), repeat: $('#repBtn'),
+    list: $('#list'), empty: $('#empty'), noRes: $('#noRes'), count: $('#count'), storage: $('#storage'), toast: $('#toast'),
+    search: $('#search'), searchClear: $('#searchClear'), sort: $('#sort')
   };
-  let lib = [], currentId = null, draggingSeek = false, seekRatio = 0, muted = false, lastVol = 1, toastTimer = 0;
+  const SORTS = ['new', 'old', 'title', 'artist', 'dur'];
+  const REPEATS = ['all', 'one', 'off'];
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('sm.offline.' + k); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('sm.offline.' + k, String(v)); } catch (e) {} }
+  };
+  let lib = [], currentId = null, draggingSeek = false, seekRatio = 0, toastTimer = 0;
+  let query = '', history = [];
+  let sortMode = store.get('sort', 'new'); if (SORTS.indexOf(sortMode) < 0) sortMode = 'new';
+  let repeat = store.get('repeat', 'all'); if (REPEATS.indexOf(repeat) < 0) repeat = 'all';
+  let shuffle = store.get('shuffle', '0') === '1';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const post = obj => { try { window.chrome.webview.postMessage(JSON.stringify(Object.assign({ type: 'offlinePlayer' }, obj))); } catch (e) {} };
   const cur = () => lib.find(t => t.id === currentId) || null;
   const fmt = s => {
@@ -422,18 +482,65 @@ namespace SpotMini
       row.classList.toggle('playing', on && playing);
     }
   };
+  const syncModes = () => {
+    audioEls.shuffle.classList.toggle('on', shuffle);
+    audioEls.shuffle.title = (shuffle ? 'Холих: асаалттай' : 'Холих: унтраалттай') + ' (S)';
+    audioEls.repeat.classList.toggle('on', repeat !== 'off');
+    audioEls.repeat.classList.toggle('off', repeat === 'off');
+    audioEls.repeat.textContent = repeat === 'one' ? '\uE8ED' : '\uE8EE';
+    audioEls.repeat.title = (repeat === 'one' ? 'Давтах: нэг дуу' : repeat === 'all' ? 'Давтах: бүгд' : 'Давтах: унтраалттай') + ' (R)';
+  };
   const syncVol = () => {
     const on = !audio.muted && audio.volume > 0.001;
     audioEls.mute.textContent = on ? '\uE767' : '\uE74F';
+    audioEls.mute.title = (on ? 'Дуу хаах' : 'Дуу асаах') + ' (M)';
+    const v = audio.muted ? 0 : audio.volume;
+    if (Math.abs((parseFloat(audioEls.vol.value) || 0) - v) > 0.001) audioEls.vol.value = String(v);
+  };
+  const applyVol = (v, unmute) => {
+    v = clamp(isFinite(v) ? v : 1, 0, 1);
+    audio.volume = v;
+    if (unmute) audio.muted = false;
+    if (v > 0) store.set('vol', Math.round(v * 100) / 100);
+    syncVol();
+  };
+  const cmp = (a, b) => String(a || '').localeCompare(String(b || ''), undefined, { sensitivity: 'base', numeric: true });
+  const orderedLib = () => {
+    const arr = lib.slice();
+    if (sortMode === 'old') arr.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    else if (sortMode === 'title') arr.sort((a, b) => cmp(a.title, b.title));
+    else if (sortMode === 'artist') arr.sort((a, b) => cmp(a.artist, b.artist) || cmp(a.title, b.title));
+    else if (sortMode === 'dur') arr.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+    else arr.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    return arr;
+  };
+  const viewLib = () => {
+    const arr = orderedLib();
+    const q = query.trim().toLowerCase();
+    if (!q) return arr;
+    const terms = q.split(/\s+/).filter(Boolean);
+    return arr.filter(t => {
+      const hay = (String(t.title || '') + ' ' + String(t.artist || '')).toLowerCase();
+      return terms.every(w => hay.indexOf(w) >= 0);
+    });
+  };
+  const setQuery = v => {
+    query = String(v || '');
+    if (audioEls.search.value !== query) audioEls.search.value = query;
+    audioEls.searchClear.classList.toggle('on', !!query);
+    renderList();
   };
   const renderList = () => {
     audioEls.list.textContent = '';
-    audioEls.count.textContent = String(lib.length);
-    audioEls.empty.classList.toggle('hidden', lib.length > 0);
-    audioEls.list.classList.toggle('hidden', lib.length === 0);
+    const view = viewLib();
+    const hasAny = lib.length > 0;
+    audioEls.count.textContent = query.trim() ? view.length + '/' + lib.length : String(lib.length);
+    audioEls.empty.classList.toggle('hidden', hasAny);
+    audioEls.list.classList.toggle('hidden', !hasAny || view.length === 0);
+    audioEls.noRes.classList.toggle('hidden', !hasAny || view.length > 0);
     let total = 0;
-    for (const t of lib) {
-      total += t.size || 0;
+    for (const t of lib) total += t.size || 0;
+    for (const t of view) {
       const row = document.createElement('div');
       row.className = 'row';
       row.dataset.id = t.id;
@@ -448,19 +555,22 @@ namespace SpotMini
       const ar = document.createElement('div'); ar.className = 'rowArtist'; ar.textContent = t.artist || 'Spotify';
       info.appendChild(tt); info.appendChild(ar);
       const du = document.createElement('div'); du.className = 'rowDur'; du.textContent = fmt(t.duration);
+      const rv = document.createElement('button'); rv.className = 'delBtn folderBtn'; rv.title = 'Хавтаснаас нээх'; rv.textContent = '\uE838';
+      rv.addEventListener('click', e => { e.stopPropagation(); post({ event: 'reveal', id: t.id }); });
       const del = document.createElement('button'); del.className = 'delBtn'; del.title = 'Устгах'; del.textContent = '\uE74D';
       del.addEventListener('click', e => { e.stopPropagation(); deleteTrack(t.id); });
-      row.appendChild(rc); row.appendChild(info); row.appendChild(du); row.appendChild(del);
+      row.appendChild(rc); row.appendChild(info); row.appendChild(du); row.appendChild(rv); row.appendChild(del);
       row.addEventListener('click', () => select(t.id, true));
       audioEls.list.appendChild(row);
     }
-    audioEls.storage.textContent = lib.length ? (total / 1048576).toFixed(1) + ' MB' : '';
+    audioEls.storage.textContent = hasAny ? (total / 1048576).toFixed(1) + ' MB' : '';
     syncPlayBtn();
   };
   const loadTrack = id => {
     const t = lib.find(x => x.id === id);
     if (!t) return;
     currentId = id;
+    store.set('last', id);
     audio.dataset.trackId = id;
     audio.src = SRC + t.file;
     try { audio.load(); } catch (e) {}
@@ -500,41 +610,90 @@ namespace SpotMini
     try { audio.load(); } catch (e) {}
   };
   const nextTrack = play => {
-    if (!lib.length) return;
-    let i = lib.findIndex(t => t.id === currentId);
-    i = (i + 1) % lib.length;
-    select(lib[i].id, play);
+    const arr = orderedLib();
+    if (!arr.length) return false;
+    if (shuffle && arr.length > 1) {
+      if (currentId) { history.push(currentId); if (history.length > 50) history.shift(); }
+      const others = arr.filter(t => t.id !== currentId);
+      const pick = others[Math.floor(Math.random() * others.length)] || arr[0];
+      select(pick.id, play);
+      return true;
+    }
+    let i = arr.findIndex(t => t.id === currentId);
+    if (i < 0) { select(arr[0].id, play); return true; }
+    i += 1;
+    if (i >= arr.length) {
+      if (repeat === 'off') return false;
+      i = 0;
+    }
+    select(arr[i].id, play);
+    return true;
   };
   const prevTrack = () => {
-    if (!lib.length) return;
-    if (audio.currentTime > 3) { try { audio.currentTime = 0; } catch (e) {} return; }
-    let i = lib.findIndex(t => t.id === currentId);
-    i = (i - 1 + lib.length) % lib.length;
-    select(lib[i].id, true);
+    const arr = orderedLib();
+    if (!arr.length) return;
+    if (audio.currentTime > 3) { try { audio.currentTime = 0; } catch (e) {} paintSeek(0); return; }
+    if (shuffle && arr.length > 1) {
+      let id = null;
+      while (history.length && !id) {
+        const h = history.pop();
+        if (h !== currentId && arr.some(t => t.id === h)) id = h;
+      }
+      if (!id) {
+        const others = arr.filter(t => t.id !== currentId);
+        id = (others[Math.floor(Math.random() * others.length)] || arr[0]).id;
+      }
+      select(id, true);
+      return;
+    }
+    let i = arr.findIndex(t => t.id === currentId);
+    if (i < 0) i = 0;
+    else { i -= 1; if (i < 0) i = arr.length - 1; }
+    select(arr[i].id, true);
   };
   const seekBy = d => {
     const dur = audioDur(); if (!dur) return;
-    try { audio.currentTime = Math.max(0, Math.min(dur, audio.currentTime + d)); } catch (e) {}
+    try { audio.currentTime = clamp(audio.currentTime + d, 0, Math.max(0, dur - 0.05)); } catch (e) {}
+  };
+  const toggleShuffle = () => {
+    shuffle = !shuffle;
+    store.set('shuffle', shuffle ? '1' : '0');
+    history = [];
+    syncModes();
+    say(shuffle ? 'Холих асаалттай' : 'Холих унтраалттай');
+  };
+  const cycleRepeat = () => {
+    repeat = repeat === 'all' ? 'one' : repeat === 'one' ? 'off' : 'all';
+    store.set('repeat', repeat);
+    syncModes();
+    say(repeat === 'one' ? 'Нэг дууг давтана' : repeat === 'all' ? 'Бүх дууг давтана' : 'Давталт унтраалттай');
   };
   const deleteTrack = id => {
     const i = lib.findIndex(t => t.id === id);
     if (i < 0) return;
+    const arrBefore = orderedLib();
     const wasCurrent = id === currentId;
+    const wasPlaying = !audio.paused;
+    lib.splice(i, 1);
+    history = history.filter(x => x !== id);
     if (wasCurrent) {
-      const wasPlaying = !audio.paused;
       stopAudio();
       currentId = null;
-      lib.splice(i, 1);
       if (lib.length) {
-        const ni = Math.min(i, lib.length - 1);
-        loadTrack(lib[ni].id);
+        const pos = arrBefore.findIndex(t => t.id === id);
+        let nextId = null;
+        for (let k = 1; k <= arrBefore.length && !nextId; k++) {
+          const cand = arrBefore[(pos + k + arrBefore.length) % arrBefore.length];
+          if (cand && cand.id !== id && lib.some(t => t.id === cand.id)) nextId = cand.id;
+        }
+        if (!nextId) nextId = orderedLib()[0].id;
+        loadTrack(nextId);
         if (wasPlaying) playAudio();
       } else { syncHero(); }
-    } else {
-      lib.splice(i, 1);
     }
     renderList();
     syncHero();
+    syncPlayBtn();
     post({ event: 'delete', id: id });
     say('Дуу устгагдлаа');
   };
@@ -545,8 +704,12 @@ namespace SpotMini
     if (!existing) {
       const wasPlaying = !audio.paused;
       if (currentId || wasPlaying) stopAudio();
-      currentId = lib.length ? lib[0].id : null;
-      if (currentId) loadTrack(currentId); else { syncHero(); }
+      currentId = null;
+      if (lib.length) {
+        const lastId = store.get('last', '');
+        const pick = lib.find(t => t.id === lastId) || lib[0];
+        loadTrack(pick.id);
+      } else { syncHero(); }
     } else {
       syncHero();
     }
@@ -568,8 +731,14 @@ namespace SpotMini
   audio.addEventListener('play', syncPlayBtn);
   audio.addEventListener('pause', syncPlayBtn);
   audio.addEventListener('ended', () => {
-    if (lib.length > 1) nextTrack(true);
-    else { syncPlayBtn(); const d = audioDur(); if (d) paintSeek(1); }
+    if (repeat === 'one' && cur()) {
+      try { audio.currentTime = 0; } catch (e) {}
+      playAudio();
+      return;
+    }
+    if (nextTrack(true)) return;
+    syncPlayBtn();
+    const d = audioDur(); if (d) paintSeek(1);
   });
   audio.addEventListener('error', () => {
     if (!audio.getAttribute('src')) return;
@@ -581,14 +750,30 @@ namespace SpotMini
   audioEls.play.addEventListener('click', togglePlay);
   audioEls.next.addEventListener('click', () => nextTrack(true));
   audioEls.prev.addEventListener('click', prevTrack);
-  audioEls.mute.addEventListener('click', () => { audio.muted = !audio.muted; muted = audio.muted; syncVol(); });
+  audioEls.shuffle.addEventListener('click', toggleShuffle);
+  audioEls.repeat.addEventListener('click', cycleRepeat);
+  audioEls.mute.addEventListener('click', () => { audio.muted = !audio.muted; syncVol(); });
   audioEls.vol.addEventListener('input', () => {
-    const v = Math.max(0, Math.min(1, parseFloat(audioEls.vol.value) || 0));
-    audio.volume = v; audio.muted = false; muted = false;
-    if (v > 0) lastVol = v;
-    syncVol();
+    applyVol(parseFloat(audioEls.vol.value) || 0, true);
   });
-  audio.volume = 1;
+  audioEls.search.addEventListener('input', e => setQuery(e.target.value));
+  audioEls.search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = viewLib();
+      if (v.length) select(v[0].id, true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (query) setQuery(''); else audioEls.search.blur();
+    }
+  });
+  audioEls.searchClear.addEventListener('click', () => { setQuery(''); audioEls.search.focus(); });
+  audioEls.sort.addEventListener('change', () => {
+    const v = audioEls.sort.value;
+    sortMode = SORTS.indexOf(v) >= 0 ? v : 'new';
+    store.set('sort', sortMode);
+    renderList();
+  });
 
   const ratioAt = e => {
     const r = audioEls.seek.getBoundingClientRect();
@@ -624,17 +809,29 @@ namespace SpotMini
 
   window.addEventListener('keydown', e => {
     const tag = e.target && e.target.tagName ? e.target.tagName : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const k = e.key;
+    const mod = e.ctrlKey || e.metaKey;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-    else if (e.code === 'ArrowRight' && e.ctrlKey) { e.preventDefault(); nextTrack(true); }
-    else if (e.code === 'ArrowLeft' && e.ctrlKey) { e.preventDefault(); prevTrack(); }
-    else if (e.code === 'ArrowRight') { e.preventDefault(); seekBy(5); }
-    else if (e.code === 'ArrowLeft') { e.preventDefault(); seekBy(-5); }
-    else if (e.code === 'ArrowUp') { e.preventDefault(); audio.volume = Math.min(1, audio.volume + 0.05); syncVol(); }
-    else if (e.code === 'ArrowDown') { e.preventDefault(); audio.volume = Math.max(0, audio.volume - 0.05); syncVol(); }
-    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); audio.muted = !audio.muted; syncVol(); }
+    else if (mod && e.code === 'ArrowRight') { e.preventDefault(); nextTrack(true); }
+    else if (mod && e.code === 'ArrowLeft') { e.preventDefault(); prevTrack(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); seekBy(e.shiftKey ? 15 : 5); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); seekBy(e.shiftKey ? -15 : -5); }
+    else if (e.code === 'ArrowUp') { e.preventDefault(); applyVol(audio.volume + 0.05, true); }
+    else if (e.code === 'ArrowDown') { e.preventDefault(); applyVol(audio.volume - 0.05, true); }
+    else if (k === 'm' || k === 'M') { e.preventDefault(); audio.muted = !audio.muted; syncVol(); }
+    else if (k === 's' || k === 'S') { e.preventDefault(); toggleShuffle(); }
+    else if (k === 'r' || k === 'R') { e.preventDefault(); cycleRepeat(); }
+    else if (k === '/' || (mod && (k === 'f' || k === 'F'))) { e.preventDefault(); audioEls.search.focus(); audioEls.search.select(); }
+    else if (k === 'Escape' && query) { e.preventDefault(); setQuery(''); }
   });
 
+  const initVol = parseFloat(store.get('vol', '1'));
+  audio.volume = clamp(isFinite(initVol) ? initVol : 1, 0, 1);
+  audioEls.vol.value = String(audio.volume);
+  audioEls.sort.value = sortMode;
+  syncModes();
+  syncVol();
   post({ event: 'ready' });
 })();
 </script>

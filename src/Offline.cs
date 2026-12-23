@@ -172,6 +172,22 @@ namespace SpotMini
             }
         }
 
+        // Opens Explorer with the captured audio selected. IDs are validated against the same pattern used on load.
+        public static bool RevealInExplorer(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !SafeId.IsMatch(id)) return false;
+            string path = AudioPath(id);
+            try
+            {
+                if (!File.Exists(path)) return false;
+                var psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"");
+                psi.UseShellExecute = true;
+                System.Diagnostics.Process.Start(psi);
+                return true;
+            }
+            catch { return false; }
+        }
+
         public static void Save()
         {
             lock (sync) SaveUnlocked();

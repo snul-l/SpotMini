@@ -8,14 +8,14 @@ A tiny, native Windows desktop shell for the Spotify Web Player — built with C
 
 Prebuilt Windows x64 binaries are attached to the [latest release](https://github.com/snul-l/SpotMini/releases/latest):
 
-1. Download `SpotMini-v1.0.0-win-x64.zip` and extract it anywhere.
+1. Download `SpotMini-v1.1.0-win-x64.zip` and extract it anywhere.
 2. Run `SpotMini.exe` (requires the Microsoft Edge WebView2 Runtime — already present on Windows 11 and most Windows 10 machines).
 3. Sign in to Spotify in the window that opens.
 
 ## Features
 
 - **Ad blocker** — two layers: network requests to ad/tracker hosts and Spotify's ad config/manifest endpoints are refused, and in-page audio ad breaks are muted and skipped while ad slots are hidden.
-- **Offline capture & player** — download the track that is currently playing into `WebM/Opus` (192 kbps) with its cover art, then play it back from a built-in offline library without a network connection. Rewind, seek, next/prev and delete are all supported.
+- **Offline capture & player** — download the track that is currently playing into `WebM/Opus` (192 kbps) with its cover art, then play it back from a built-in offline library without a network connection. The library has live search (title + artist, multi-term), five sort modes, shuffle, repeat all/one/off, reveal-in-folder, rewind, seek and delete. Sort, shuffle/repeat, volume and the last played track are remembered across restarts.
 - **Zen Lyrics** — full-screen lyrics view with time-synced lines fetched from [LRCLIB](https://lrclib.net), album art and a palette taken from the cover.
 - **Mini Wrapped** — local listening statistics computed from your own play history (top tracks, artists, listening time) with no account or server.
 - **Mini Player** — compact card player and a spinning **Vinyl / Turntable** mode.
@@ -44,6 +44,24 @@ Prebuilt Windows x64 binaries are attached to the [latest release](https://githu
 | `Ctrl+Alt+H` | Like the current track (global) |
 | `Ctrl+Alt+D` | Download the current track (global) |
 | `Ctrl+Alt+O` | Open the offline library (global) |
+
+### Offline player
+
+These work inside the «SpotMini — Offline» window when no text field is focused.
+
+| Keys | Action |
+| --- | --- |
+| `Space` | Play / pause |
+| `Ctrl+←` / `Ctrl+→` | Previous / next track |
+| `←` / `→` | Seek −5 s / +5 s |
+| `Shift+←` / `Shift+→` | Seek −15 s / +15 s |
+| `↑` / `↓` | Volume +5% / −5% |
+| `M` | Mute / unmute |
+| `S` | Shuffle on / off |
+| `R` | Cycle repeat: all → one → off |
+| `/` or `Ctrl+F` | Focus search |
+| `Esc` | Clear search, then leave the field |
+| `Enter` (in search) | Play the first matching track |
 
 ## How it works
 
@@ -101,10 +119,10 @@ The first run downloads `Microsoft.Web.WebView2` 1.0.4370.26 from NuGet into `li
 
 **SpotMini** нь Spotify Web Player-ийг Windows дээр жижиг, хурдан, натив апп мэт ажиллуулах C# WinForms + WebView2 программа юм.
 
-**Татах:** [Releases](https://github.com/snul-l/SpotMini/releases/latest) хуудаснаас `SpotMini-v1.0.0-win-x64.zip`-ийг татаж задалад `SpotMini.exe`-г ажиллуулна (WebView2 Runtime шаардлагатай; Windows 11 дээр бэлэн байдаг).
+**Татах:** [Releases](https://github.com/snul-l/SpotMini/releases/latest) хуудаснаас `SpotMini-v1.1.0-win-x64.zip`-ийг татаж задлаад `SpotMini.exe`-г ажиллуулна (WebView2 Runtime шаардлагатай; Windows 11 дээр бэлэн байдаг).
 
 - **Зар блоклогч** — зар, tracker хост болон Spotify-ийн зарын config/манифест хүсэлтийг сүлжээний түвшинд хааж, хуудас доторх зарын дууг mute хийж алгасна.
-- **Офлайн татах / сан** — одоо тоглож буй дууг эхнээс нь дуустал `WebM/Opus` (192 kbps) болгож, cover-ийн хамт `%LOCALAPPDATA%\SpotMini\Offline` руу хадгална. «SpotMini — Offline» цонхноос интернэтгүйгээр тоглуулах, seek хийх, дуу устгах боломжтой.
+- **Офлайн татах / сан** — одоо тоглож буй дууг эхнээс нь дуустал `WebM/Opus` (192 kbps) болгож, cover-ийн хамт `%LOCALAPPDATA%\SpotMini\Offline` руу хадгална. «SpotMini — Offline» цонхноос интернэтгүйгээр тоглуулах, seek хийх, дуу устгах боломжтой. Сан дотор нэр/дуучнаар шууд хайх, 5 төрлөөр эрэмбэлэх (шинэ, хуучин, нэр, дуучин, хугацаа), shuffle, давталт (бүгд / нэг дуу / унтраалттай), хавтаснаас нээх товч байгаа бөгөөд сүүлийн тоглосон дуу, эрэмбэ, shuffle/давталт, дууны түвшин дараагийн удаад хадгалагдана.
 - **Zen Lyrics (`Ctrl+L`)** — LRCLIB-ээс синхронтой үг татаж, бүтэн дэлгэцийн үг + cover + палитр харуулна.
 - **Mini Wrapped (`Ctrl+W`)** — таны сонссон дууны локал статистик (топ дуу, artist, нийт цаг).
 - **Mini Player (`Ctrl+M`)** — карт болон эргэлдэх пянз (Vinyl / Turntable) горим.
@@ -113,6 +131,8 @@ The first run downloads `Microsoft.Web.WebView2` 1.0.4370.26 from NuGet into `li
 - **Унтах цаг** — 15/30/45/60 минут эсвэл «энэ дуу дуусахаар».
 
 **Global hotkey-ууд:** `Ctrl+Alt+Space` (play/pause), `Ctrl+Alt+←/→` (prev/next), `Ctrl+Alt+↑/↓` (volume), `Ctrl+Alt+M` (Mini Player), `Ctrl+Alt+L` (Zen Lyrics), `Ctrl+Alt+H` (like), `Ctrl+Alt+D` (татах), `Ctrl+Alt+O` (offline сан).
+
+**Offline тоглуулагчийн товчлуурууд:** `Space` (play/pause), `Ctrl+←/→` (өмнөх/дараагийн дуу), `←/→` (±5 сек), `Shift+←/→` (±15 сек), `↑/↓` (дуу ±5%), `M` (mute), `S` (shuffle), `R` (давталт: бүгд → нэг → унтраалттай), `/` эсвэл `Ctrl+F` (хайх талбар), `Esc` (хайлт цэвэрлэх), `Enter` (эхний илэрцийг тоглуулах).
 
 **Билд хийх:**
 
